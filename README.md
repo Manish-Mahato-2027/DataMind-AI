@@ -113,6 +113,7 @@ frontend/
   src/index.css           UI styles, responsive layout, and animations
   index.html              Vite HTML entry
   vite.config.js          Vite configuration and local API proxy
+  .env.production         Production API origin for Vite builds
   vercel.json             SPA route fallback for Vercel
   Dockerfile              Vite build and Nginx static server
   nginx.conf              Static app fallback and Docker API proxy
@@ -207,7 +208,51 @@ settings, never in source control.
 | `GROQ_MODEL` | Groq model identifier | `openai/gpt-oss-120b` |
 | `CORS_ORIGINS` | Comma-separated allowed browser origins | Local Vite origins in development; set exact HTTPS frontend origins in production |
 | `POSTGRES_PASSWORD` | Docker Compose PostgreSQL password | Required by root `.env.example` when using Compose |
-| `VITE_API_BASE_URL` | Frontend's public API origin, compiled at build time | Empty for local Vite proxy; set to the Render API origin for hosted frontend |
+| `VITE_API_BASE_URL` | Frontend's public API origin, compiled at build time | Empty for local Vite proxy; `frontend/.env.production` sets the deployed Render API |
+
+### Local backend `.env` example
+
+Create `backend/.env` from `backend/.env.example`. Replace the JWT placeholder
+with a long random value; only add a new Groq key if you want AI features:
+
+```dotenv
+APP_ENV=development
+DATABASE_URL=sqlite:///./datamind.db
+DATA_ROOT=./data
+JWT_SECRET=replace_with_a_long_unique_random_secret
+GROQ_API_KEY=replace_with_your_new_groq_key
+GROQ_MODEL=openai/gpt-oss-120b
+CORS_ORIGINS=http://127.0.0.1:5173,http://localhost:5173
+```
+
+### Render backend environment
+
+For a manual Render service, use the following shape and replace every example
+value. For the repository's `render.yaml` Blueprint, `APP_ENV`, `DATABASE_URL`,
+`JWT_SECRET`, and `DATA_ROOT` are already provided by the Blueprint; set
+`CORS_ORIGINS` and optionally `GROQ_API_KEY` in the Render dashboard.
+
+```dotenv
+APP_ENV=production
+DATABASE_URL=postgresql://DB_USER:DB_PASSWORD@DB_HOST:5432/DB_NAME
+JWT_SECRET=replace_with_a_long_unique_random_secret
+GROQ_API_KEY=replace_with_your_new_groq_key
+GROQ_MODEL=openai/gpt-oss-120b
+DATA_ROOT=/data
+CORS_ORIGINS=https://your-frontend.vercel.app
+```
+
+Use the exact frontend origin (scheme and host only, no path or trailing API
+route) in `CORS_ORIGINS`. If deploying the frontend on Render instead, use its
+HTTPS site origin. Never commit real database credentials, JWT secrets, or
+Groq keys.
+
+The names in some generic FastAPI deployment examples differ from this app.
+This project reads `JWT_SECRET` and `APP_ENV`; it does not read `SECRET_KEY` or
+`ENVIRONMENT`. The signing algorithm is currently fixed to `HS256`, and access
+tokens currently expire after 45 minutes; `ALGORITHM` and
+`ACCESS_TOKEN_EXPIRE_MINUTES` are not configurable environment variables.
+`PYTHONUNBUFFERED=1` is already set in `backend/Dockerfile`.
 
 `DATABASE_URL` accepts PostgreSQL URLs beginning with `postgres://` or
 `postgresql://`; the backend uses the Psycopg 3 SQLAlchemy driver.
@@ -325,16 +370,18 @@ Example response shape:
 
 1. Import the repository in Vercel and set **Root Directory** to `frontend`.
    Vercel detects Vite, runs `npm run build`, and publishes `dist`.
-2. Set `VITE_API_BASE_URL` to the public Render API origin, for example
-   `https://datamind-api.onrender.com` (do not append `/api`).
-3. Set that variable for each Vercel environment you use and redeploy after
-   changing it. The Vite value is embedded in the frontend build.
+2. `frontend/.env.production` sets
+   `VITE_API_BASE_URL=https://datamind-ai-sdd7.onrender.com`. If you change API
+   services, update that value or set `VITE_API_BASE_URL` in Vercel to the new
+   public API origin (do not append `/api`).
+3. If a Vercel environment variable is already set, update it too; environment
+   variables supplied by Vercel override the file. Redeploy after changing it.
 4. For Preview deployments, add the exact preview origin to Render's
    `CORS_ORIGINS` before testing API calls from that preview.
 
-`frontend/vercel.json` sends client-side routes back to `index.html`. If you
-also use the optional Render static site, configure its `VITE_API_BASE_URL`
-and include its HTTPS origin in `CORS_ORIGINS` as well.
+`frontend/vercel.json` sends client-side routes back to `index.html`. The
+Render Blueprint also sets `VITE_API_BASE_URL` for its static site. Include
+each deployed frontend's HTTPS origin in the API's `CORS_ORIGINS`.
 
 ## Testing and CI
 
