@@ -229,7 +229,7 @@ credentials return HTTP 401.
 | `POST` | `/api/auth/register` | Create an account and return a bearer token |
 | `POST` | `/api/auth/login` | Sign in and return a bearer token |
 | `GET` | `/api/auth/me` | Return the current account |
-| `POST` | `/api/datasets` | Upload CSV, XLSX, or JSON file |
+| `POST` | `/api/datasets` (also `/api/datasets/upload`) | Upload CSV, XLSX, or JSON file |
 | `GET` | `/api/datasets` | List the signed-in user's datasets |
 | `GET` | `/api/datasets/latest` | Return the most recently updated dataset |
 | `GET` | `/api/datasets/{dataset_id}/preview` | Return dataset metadata and up to 100 preview rows |
@@ -283,17 +283,20 @@ Example response shape:
 {
   "answer": "Category A has the highest total.",
   "sql": "SELECT category, SUM(value) AS total FROM data GROUP BY category",
-  "rows": [{ "category": "A", "total": 10 }],
+  "rows": [
+    { "category": "A", "total": 10 },
+    { "category": "B", "total": 5 }
+  ],
   "summary": { "total_rows": 2, "average_value": 7.5 },
   "table": {
     "columns": ["category", "total"],
-    "rows": [["A", 10]],
+    "rows": [["A", 10], ["B", 5]],
     "total_rows": 2
   },
   "chart": {
     "type": "bar",
-    "x": ["A"],
-    "y": [10],
+    "x": ["A", "B"],
+    "y": [10, 5],
     "x_label": "category",
     "y_label": "total"
   },
@@ -365,8 +368,8 @@ but no separate automated unit-test script.
   queries are interrupted after 5 seconds, memory is capped at 512 MB, and at
   most 200 result rows are returned.
 - Document uploads are limited to 10 MB. Supported formats are TXT, Markdown,
-  and text-based PDF; extracted text is limited to 500 KB. Image-only PDFs
-  need OCR before upload.
+  and text-based PDF; extracted text is limited to 500,000 characters.
+  Image-only PDFs need OCR before upload.
 - Forecasting needs at least 6 valid, unique date/numeric pairs and supports a
   1–90 step horizon. It uses a linear trend; forecasts are estimates, not
   guarantees.
@@ -409,5 +412,3 @@ startup logs, and ensure the `/data` disk is mounted and writable.
 The service is using ephemeral storage or `DATA_ROOT` does not point to the
 persistent disk. For Render, keep the disk mounted at `/data`; for Docker
 Compose, keep the `datamind_files` volume.
-#   D a t a M i n d - A I  
- 
