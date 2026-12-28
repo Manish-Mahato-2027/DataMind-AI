@@ -377,7 +377,7 @@ Example response shape:
 1. Import the repository in Vercel and set **Root Directory** to `frontend`.
    Vercel detects Vite, runs `npm run build`, and publishes `dist`.
 2. `frontend/.env.production` sets
-   `VITE_API_BASE_URL=https://datamind-ai-sdd7.onrender.com`. If you change API
+   `VITE_API_BASE_URL=https://datamind-ai-3w5x.onrender.com`. If you change API
    services, update that value or set `VITE_API_BASE_URL` in Vercel to the new
    public API origin (do not append `/api`).
 3. If a Vercel environment variable is already set, update it too; environment
@@ -447,7 +447,9 @@ but no separate automated unit-test script.
 
 Set `GROQ_API_KEY` in the backend environment and restart/redeploy the API.
 Uploads, charts, cleaning, reports, and other non-AI features do not require a
-Groq key.
+Groq key. If AI requests report that Groq rejected the key, replace the
+backend's value with a valid, active API key in the hosting provider's
+environment settings and redeploy; a placeholder or revoked key will not work.
 
 ### Render health check fails
 

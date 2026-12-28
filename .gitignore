@@ -10,3 +10,4 @@ backend/data/
 backend/datamind.db
 backend/datamind.db-shm
 backend/datamind.db-wal
+.env.example

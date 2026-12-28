@@ -58,6 +58,33 @@ def test_health_reports_backend_and_ai_configuration(monkeypatch):
     assert response.json() == {"status": "ok", "ai_configured": True}
     monkeypatch.setenv("GROQ_API_KEY", "paste_your_key_here")
     assert client.get("/api/health").json()["ai_configured"] is False
+    monkeypatch.setenv("GROQ_API_KEY", "replace_with_your_groq_api_key")
+    assert client.get("/api/health").json()["ai_configured"] is False
+
+
+def test_groq_authentication_failure_has_actionable_error(monkeypatch):
+    class FakeAuthenticationError(Exception):
+        pass
+
+    class FakeCompletions:
+        def create(self, **_kwargs):
+            raise FakeAuthenticationError()
+
+    class FakeGroq:
+        chat = type("Chat", (), {"completions": FakeCompletions()})()
+
+        def __init__(self, **_kwargs):
+            pass
+
+    monkeypatch.setattr(main, "AuthenticationError", FakeAuthenticationError)
+    monkeypatch.setattr(main, "Groq", FakeGroq)
+    monkeypatch.setenv("GROQ_API_KEY", "invalid-key")
+
+    with pytest.raises(main.HTTPException) as error:
+        main.ask_llm("system", "question")
+
+    assert error.value.status_code == 502
+    assert "Groq rejected GROQ_API_KEY" in error.value.detail
 
 
 def test_api_root_lists_health_and_docs():

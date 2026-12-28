@@ -38,4 +38,4 @@ services:
     staticPublishPath: ./frontend/dist
     envVars:
       - key: VITE_API_BASE_URL
-        value: https://datamind-ai-sdd7.onrender.com
+        value: https://datamind-ai-3w5x.onrender.com

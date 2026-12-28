@@ -10,7 +10,7 @@ from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response
-from groq import Groq
+from groq import AuthenticationError, Groq
 from pydantic import BaseModel, EmailStr, Field
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter
@@ -345,6 +345,13 @@ def _analysis_answer(answer: str, insights: list[str]) -> str:
     return "\n".join(remaining).strip()
 
 
+def _groq_api_key() -> str:
+    key = os.getenv("GROQ_API_KEY", "").strip()
+    if key.lower().startswith(("replace_with_", "paste_your_")):
+        return ""
+    return key
+
+
 @app.get("/api/health")
 def health():
     try:
@@ -352,10 +359,9 @@ def health():
             connection.execute(text("SELECT 1"))
     except SQLAlchemyError as error:
         raise HTTPException(503, "Database is unavailable.") from error
-    key = os.getenv("GROQ_API_KEY", "").strip()
     return {
         "status": "ok",
-        "ai_configured": bool(key and key != "paste_your_key_here"),
+        "ai_configured": bool(_groq_api_key()),
     }
 
 
@@ -406,9 +412,9 @@ rag_workflow = workflows.create_rag_graph(
 
 
 def ask_llm(system: str, user: str) -> str:
-    key = os.getenv("GROQ_API_KEY")
+    key = _groq_api_key()
     if not key:
-        raise HTTPException(503, "Add GROQ_API_KEY to backend/.env and restart.")
+        raise HTTPException(503, "Add a valid GROQ_API_KEY to the backend environment and restart.")
     try:
         reply = Groq(api_key=key, timeout=30).chat.completions.create(
             model=os.getenv("GROQ_MODEL", "openai/gpt-oss-120b"),
@@ -418,8 +424,13 @@ def ask_llm(system: str, user: str) -> str:
                 {"role": "user", "content": user},
             ],
         )
+    except AuthenticationError as error:
+        raise HTTPException(
+            502,
+            "Groq rejected GROQ_API_KEY. Check that the backend environment has a valid, active API key, then restart or redeploy.",
+        ) from error
     except Exception as error:
-        raise HTTPException(502, f"The AI service failed ({type(error).__name__}).")
+        raise HTTPException(502, f"The AI service failed ({type(error).__name__}).") from error
     return reply.choices[0].message.content.strip()
 
 
