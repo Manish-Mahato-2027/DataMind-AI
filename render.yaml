@@ -1,0 +1,41 @@
+databases:
+  - name: datamind-postgres
+    databaseName: datamind
+    user: datamind
+
+services:
+  - type: web
+    name: datamind-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    plan: starter
+    healthCheckPath: /api/health
+    disk:
+      name: datamind-files
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: datamind-postgres
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: GROQ_API_KEY
+        sync: false
+      - key: DATA_ROOT
+        value: /data
+      - key: CORS_ORIGINS
+        sync: false
+
+  - type: web
+    name: datamind-frontend
+    runtime: static
+    buildCommand: cd frontend && npm ci && npm run build
+    staticPublishPath: ./frontend/dist
+    envVars:
+      - key: VITE_API_BASE_URL
+        sync: false

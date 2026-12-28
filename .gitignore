@@ -1,0 +1,12 @@
+.env
+node_modules/
+__pycache__/
+.venv/
+dist/
+node_modules/
+.env
+backend/.env
+backend/data/
+backend/datamind.db
+backend/datamind.db-shm
+backend/datamind.db-wal

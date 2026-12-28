@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="180" viewBox="0 0 260 180" fill="none">
+  <defs>
+    <linearGradient id="card" x1="30" y1="20" x2="227" y2="164" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#343268"/>
+      <stop offset="1" stop-color="#171A3B"/>
+    </linearGradient>
+    <linearGradient id="bot" x1="100" y1="48" x2="163" y2="137" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#9B8BFF"/>
+      <stop offset="1" stop-color="#6250D8"/>
+    </linearGradient>
+  </defs>
+  <rect x="14" y="12" width="232" height="156" rx="24" fill="url(#card)"/>
+  <circle cx="206" cy="45" r="20" fill="#6556D8" fill-opacity=".2"/>
+  <path d="M206 34v22M195 45h22" stroke="#C9C1FF" stroke-linecap="round" stroke-width="2"/>
+  <circle cx="55" cy="50" r="3" fill="#A99EFF"/>
+  <circle cx="72" cy="35" r="2" fill="#7067CF"/>
+  <rect x="39" y="107" width="42" height="38" rx="10" fill="#252751"/>
+  <rect x="49" y="127" width="6" height="11" rx="3" fill="#8C7BFF"/>
+  <rect x="59" y="119" width="6" height="19" rx="3" fill="#B1A6FF"/>
+  <rect x="69" y="123" width="6" height="15" rx="3" fill="#7565E9"/>
+  <path d="M46 115h28" stroke="#545184" stroke-linecap="round"/>
+  <path d="M130 32v12" stroke="#B9B0FF" stroke-linecap="round" stroke-width="3"/>
+  <circle cx="130" cy="29" r="5" fill="#A99DFF"/>
+  <rect x="94" y="48" width="72" height="72" rx="24" fill="url(#bot)"/>
+  <rect x="103" y="58" width="54" height="45" rx="15" fill="#24264B"/>
+  <ellipse cx="118" cy="80" rx="5" ry="7" fill="#A9F2E0"/>
+  <ellipse cx="142" cy="80" rx="5" ry="7" fill="#A9F2E0"/>
+  <path d="M119 92c6 5 16 5 22 0" stroke="#D5D0FF" stroke-linecap="round" stroke-width="2"/>
+  <path d="M94 78h-8a8 8 0 0 0 0 16h9M166 78h8a8 8 0 0 1 0 16h-9" fill="#7666E8"/>
+  <rect x="108" y="116" width="44" height="17" rx="8.5" fill="#6656D7"/>
+  <circle cx="130" cy="124.5" r="3" fill="#B5F5E5"/>
+  <path d="M111 140h38" stroke="#5B55A6" stroke-linecap="round" stroke-width="4"/>
+  <path d="M185 123l4-9 4 9 9 4-9 4-4 9-4-9-9-4 9-4Z" fill="#9E91FF"/>
+  <circle cx="210" cy="133" r="3" fill="#73DCC1"/>
+</svg>
