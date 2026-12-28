@@ -60,6 +60,17 @@ def test_health_reports_backend_and_ai_configuration(monkeypatch):
     assert client.get("/api/health").json()["ai_configured"] is False
 
 
+def test_api_root_lists_health_and_docs():
+    response = TestClient(main.app).get("/")
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "message": "DataMind AI API is available.",
+        "health_url": "/api/health",
+        "docs_url": "/docs",
+    }
+
+
 def test_health_reports_unavailable_database(monkeypatch):
     from sqlalchemy.exc import OperationalError
 

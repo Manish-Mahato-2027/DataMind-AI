@@ -229,8 +229,10 @@ CORS_ORIGINS=http://127.0.0.1:5173,http://localhost:5173
 
 For a manual Render service, use the following shape and replace every example
 value. For the repository's `render.yaml` Blueprint, `APP_ENV`, `DATABASE_URL`,
-`JWT_SECRET`, and `DATA_ROOT` are already provided by the Blueprint; set
-`CORS_ORIGINS` and optionally `GROQ_API_KEY` in the Render dashboard.
+`JWT_SECRET`, `DATA_ROOT`, and the configured Render frontend `CORS_ORIGINS`
+are provided by the Blueprint; optionally set `GROQ_API_KEY` in the Render
+dashboard. Change `CORS_ORIGINS` in the Blueprint if the frontend uses a
+different or additional domain.
 
 ```dotenv
 APP_ENV=production
@@ -253,6 +255,8 @@ This project reads `JWT_SECRET` and `APP_ENV`; it does not read `SECRET_KEY` or
 tokens currently expire after 45 minutes; `ALGORITHM` and
 `ACCESS_TOKEN_EXPIRE_MINUTES` are not configurable environment variables.
 `PYTHONUNBUFFERED=1` is already set in `backend/Dockerfile`.
+The container listens on the platform-provided `PORT` (and falls back to
+`8000` for local Docker use).
 
 `DATABASE_URL` accepts PostgreSQL URLs beginning with `postgres://` or
 `postgresql://`; the backend uses the Psycopg 3 SQLAlchemy driver.
@@ -270,6 +274,7 @@ credentials return HTTP 401.
 
 | Method | Route | Purpose |
 | --- | --- | --- |
+| `GET` | `/` | API information and links to health check and interactive docs |
 | `GET` | `/api/health` | Readiness check; verifies database connectivity and reports whether Groq is configured |
 | `POST` | `/api/auth/register` | Create an account and return a bearer token |
 | `POST` | `/api/auth/login` | Sign in and return a bearer token |
@@ -360,9 +365,10 @@ Example response shape:
    `/data`, and an optional Render static frontend.
 2. Keep the generated `JWT_SECRET`. Set `GROQ_API_KEY` if AI features are
    needed.
-3. Set `CORS_ORIGINS` to the exact HTTPS origin(s) of the frontend, separated
-   by commas. Include the Vercel production/custom domains and any Render
-   static-site domain you use. Arbitrary `*.vercel.app` origins are not allowed.
+3. The Blueprint allows `https://datamind-ai-ready.onrender.com` by default.
+   If you use a custom domain or Vercel, change `CORS_ORIGINS` to the exact
+   HTTPS frontend origin(s), comma-separated. Arbitrary `*.vercel.app` origins
+   are not allowed.
 4. Keep persistent storage enabled. The database stores metadata; the mounted
    disk stores uploads, reports, and ChromaDB data.
 

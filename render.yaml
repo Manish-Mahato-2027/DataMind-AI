@@ -29,7 +29,7 @@ services:
       - key: DATA_ROOT
         value: /data
       - key: CORS_ORIGINS
-        sync: false
+        value: https://datamind-ai-ready.onrender.com
 
   - type: web
     name: datamind-frontend

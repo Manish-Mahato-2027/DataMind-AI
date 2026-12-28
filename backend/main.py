@@ -37,6 +37,17 @@ if os.getenv("APP_ENV", "development").lower() == "production" and not vector_st
     raise RuntimeError("ChromaDB must be available in production deployments.")
 database.init_database()
 app = FastAPI(title="DataMind AI")
+
+
+@app.get("/")
+def api_root():
+    return {
+        "message": "DataMind AI API is available.",
+        "health_url": "/api/health",
+        "docs_url": "/docs",
+    }
+
+
 origins = [
     origin.strip()
     for origin in os.getenv("CORS_ORIGINS", "http://127.0.0.1:5173,http://localhost:5173").split(",")
